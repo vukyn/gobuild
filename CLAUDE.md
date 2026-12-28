@@ -28,7 +28,7 @@ Presets:
 
 - **base** (default) — plain "hello world" Go project: `main.go`, `go.mod`, `.env`, `Makefile`, `README.md`, `.gitignore`, `todo`.
 - **fiber** — Fiber v3 HTTP server: adds `internal/handler/health.go` (`/health` → `{"status":"ok"}`), `main.go` with graceful shutdown (signal.NotifyContext SIGINT/SIGTERM + `app.Shutdown`), `APP_PORT` in `.env`, and a fiber dependency in `go.mod`.
-- **platform-service** — full clean-architecture service mirroring the pet-platform template (isme/rainy shape): Fiber **v2**, Bun ORM over **SQLite** (`sqlitedialect` + `sqliteshim`, no CGO), `sarulabs/di/v2` DI container, and the shared `github.com/vukyn/kuery` helpers. Ships an example `item` domain (`/api/v1/items` CRUD: POST/GET-list/GET/PATCH/DELETE-soft-delete, no auth) across the standard layers (`entity`/`models`/`repository`/`usecase`/`handlers/http`/`exceptions`), a migration runner (`db/migrate.go` + `db/history/sqlite`), DI wiring (`config → db → middleware → repos → usecases`), and a `CLAUDE.md` for onboarder platform-fit. IDs use `kuery/cryp.ULID`. The kuery version pinned in the generated `go.mod` tracks what isme currently requires — ⚠️ re-check it when touching the preset, since kuery prunes all but its 5 newest tags and a pruned pin is unresolvable even via proxy.golang.org.
+- **platform-service** — full clean-architecture service mirroring the pet-platform template (isme/rainy shape): Fiber **v2**, Bun ORM over **SQLite** (`sqlitedialect` + `sqliteshim`, no CGO), `sarulabs/di/v2` DI container, and the shared `github.com/vukyn/kuery` helpers. Ships an example `item` domain (`/api/v1/items` CRUD: POST/GET-list/GET/PATCH/DELETE-soft-delete, no auth) across the standard layers (`entity`/`models`/`repository`/`usecase`/`handlers/http`/`exceptions`), a migration runner (`db/migrate.go` + `db/history/sqlite`), DI wiring (`config → db → middleware → repos → usecases`), and a `CLAUDE.md` for onboarder platform-fit. IDs use `kuery/cryp.ULID`. The kuery version pinned in the generated `go.mod` tracks what isme currently requires — ⚠️ re-check it when touching the preset, since kuery prunes all but its 10 newest tags and a pruned pin is unresolvable even via proxy.golang.org.
 
   Extension points (intentionally out of scope for the generated skeleton, documented in its `CLAUDE.md`): thin test coverage (the preset ships only `container_ownership_test.go`, `web_test.go` and `internal/server/cors_test.go` — guards for traps, not domain tests), no UI (`--ui` is a future enhancement — add a Vite/React `ui/` embedded into the Go binary), **SQLite-only** (a MongoDB variant would swap `di_db.go` + repo impls and drop the migration runner), and **no auth** (wire `kuery/auth` middleware in `internal/middlewares` + `internal/server` to protect routes).
 
@@ -158,8 +158,7 @@ the only reason the kuery pin surfaced at all.
 **When bumping a pin, rendering is not verification.** Scaffold into a throwaway directory
 outside the platform root and actually build it: `go build ./...` + `go vet ./...` +
 `go test ./...` for the Go presets, `pio run` for `iot` (~35s with the ESP32 toolchain
-cached). The keep-5-newest rule applies to both kuino and kuery, so a pin more than five
-minor versions behind should be assumed dead until proven otherwise.
+cached). kuery keeps its 10 newest tags (kuino kept 5), so a pin further behind than that should be assumed dead until proven otherwise.
 
 ## ⚠️ Presets `platform-service` and `platform-service-v3` propagate a root-file/catch-all trap
 
