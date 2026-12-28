@@ -43,14 +43,9 @@ npm_audit_level="${NPM_AUDIT_LEVEL:-high}"
 # reason. Keep this list as short as it can be: an entry is only for an
 # advisory that has NO patched version to move to, never for one that is merely
 # inconvenient to upgrade. An entry that no longer matches anything fails the
-# run, so the list cannot outlive the advisory it excuses.
-npm_audit_accepted=(
-	# picomatch ReDoS via repeated extglobs: every published picomatch
-	# (<= 4.0.7) is affected and no patched release exists. It arrives through
-	# vite and typescript-eslint, both build/lint tooling that never reaches the
-	# UI bundle. Remove once picomatch ships a fix.
-	GHSA-fc5q-39xc-vjpf
-)
+# run, so the list cannot outlive the advisory it excuses. Bash 3.2 (macOS) calls an
+# empty list unbound, hence the guarded expansion below.
+npm_audit_accepted=()
 
 # npm_audit_gate <ui dir>: print the full npm audit report, then fail on any
 # advisory at or above $npm_audit_level that is not in npm_audit_accepted, and
@@ -80,7 +75,7 @@ npm_audit_gate() {
 			if (!found.has(id)) { console.log(`stale exemption  ${id}: no longer reported, remove it from npm_audit_accepted`); failed = true; }
 		}
 		process.exit(failed ? 1 : 0);
-	' "$npm_audit_level" "${npm_audit_accepted[@]}"
+	' "$npm_audit_level" ${npm_audit_accepted[@]+"${npm_audit_accepted[@]}"}
 }
 
 failures=0
