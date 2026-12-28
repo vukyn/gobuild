@@ -1,12 +1,12 @@
 ---
 name: pruned-tag-pin-rot
-description: kuery/kuino keep only 5 tags, so any pin older than that is DEAD — and proxy.golang.org does NOT keep pruned kuery versions, contrary to the platform CLAUDE.md
+description: kuery keeps only 10 tags (5 until 2026-12-28) and kuino 5, so any pin older than that is DEAD — and proxy.golang.org does NOT keep pruned kuery versions, contrary to the platform CLAUDE.md
 metadata:
   type: project
 ---
 
-The platform's keep-5-newest-tags retention rule (kuery, kuino) silently kills
-every pin older than five minor versions. As of 2026-09-13 two were already dead
+The platform's tag retention rule (kuery, kuino) silently kills
+every pin older than the tags kept. As of 2026-09-13 two were already dead
 and had been for a long time:
 
 - `gobuild/templates/iot/platformio.ini.tmpl` pinned `kuino.git#v0.1.0` →
@@ -28,7 +28,7 @@ the template — so both dead pins passed every test for months. gobuild also
 printed `Warning: Failed to run go mod tidy` and then `Project setup complete` at
 exit 0, so even a human running it saw green. (Both fixed, PRs #18/#19.)
 
-**How to apply:** treat any kuery/kuino pin more than ~5 minor versions behind as
+**How to apply:** treat any kuery/kuino pin further behind than the tags kept as
 dead until proven otherwise — `go list -m <mod>@<ver>` or `git ls-remote --tags`
 takes seconds. Rendering or diffing is **not** verification for a pin; only
 resolving it is. A push-triggered CI gate cannot catch this class at all (nothing
